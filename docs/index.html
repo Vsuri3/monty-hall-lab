@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monty Hall Lab</title>
+<style>
+  :root {
+    --page: #eef3f0; --card: #ffffff; --ink: #14231f; --muted: #55655f; --rule: #d3ddd8;
+    --stage: #0f3d33; --floor: #0a2d26; --recess: #08261f; --on-stage: #cfe3dc;
+    --door: #e4572e; --door-line: #b83d18; --brass: #f2b134;
+    --switch: #257de0; --stay: #f47230;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 40px 20px 72px; }
+  h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1; letter-spacing: -.035em; margin: 0 0 14px; font-weight: 800; }
+  h2 { font-size: 26px; letter-spacing: -.02em; line-height: 1.2; margin: 52px 0 6px; }
+  p { margin: 0 0 16px; max-width: 64ch; }
+  button, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 22px 0 14px; }
+  select { padding: 9px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); }
+  .rule { color: var(--muted); font-size: 15px; }
+
+  .stage { background: linear-gradient(var(--stage) 0 74%, var(--floor) 74%); border-radius: 12px;
+           padding: 34px 20px 24px; color: #fff; }
+  .doors { display: grid; grid-template-columns: repeat(3, minmax(0, 150px)); justify-content: center; gap: clamp(12px, 4vw, 34px); }
+  .door { position: relative; aspect-ratio: 5 / 8; padding: 0; border: 0; border-radius: 5px;
+          background: var(--recess); cursor: pointer; perspective: 700px; }
+  .door:disabled { cursor: default; }
+  .prize { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(38px, 9vw, 68px); }
+  .panel { position: absolute; inset: 0; border-radius: 5px; background: var(--door); color: #fff;
+           display: grid; place-items: center; font-size: clamp(34px, 8vw, 58px); font-weight: 800;
+           transform-origin: left; transition: transform .55s cubic-bezier(.3,.7,.3,1);
+           box-shadow: inset 0 0 0 9px var(--door), inset 0 0 0 12px var(--door-line); }
+  .panel::after { content: ""; position: absolute; right: 18px; top: 52%; width: 11px; height: 11px; border-radius: 50%; background: var(--brass); }
+  .door.open .panel { transform: rotateY(-80deg); }
+  .door.picked { box-shadow: 0 0 0 4px var(--stage), 0 0 0 8px var(--brass); }
+  .door:not(:disabled):hover .panel { transform: rotateY(-10deg); }
+  .say { min-height: 3.2em; margin: 28px auto 12px; text-align: center; font-size: 19px; line-height: 1.4; max-width: 46ch; }
+  .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; min-height: 46px; }
+  .btn { padding: 10px 20px; border-radius: 6px; border: 1px solid transparent; background: var(--brass); color: #14231f; font-weight: 650; cursor: pointer; }
+  .btn.quiet { background: transparent; border-color: var(--on-stage); color: #fff; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .record { text-align: center; color: var(--on-stage); font-size: 15px; margin: 14px auto 0; }
+
+  .card { background: var(--card); border-radius: 12px; padding: 20px; margin-top: 16px; }
+  .plot { position: relative; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-size: 12px; fill: var(--muted); }
+  .tip { position: absolute; top: 8px; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px;
+         line-height: 1.45; padding: 7px 10px; border-radius: 6px; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 15px; }
+  th, td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--rule); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; }
+  .key { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
+  @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Monty Hall Lab</h1>
+  <p>One door hides a car and two hide goats. You pick a door, the host opens another, and you may be offered the chance to switch. Whether you should depends on how this host behaves.</p>
+
+  <div class="controls">
+    <label for="host">Your host</label>
+    <select id="host"></select>
+    <span class="rule" id="rule"></span>
+  </div>
+
+  <section class="stage" aria-label="Game">
+    <div class="doors" id="doors"></div>
+    <p class="say" id="say" aria-live="polite"></p>
+    <div class="actions" id="actions"></div>
+    <p class="record" id="record"></p>
+  </section>
+
+  <h2>Now play it thousands of times</h2>
+  <p id="why"></p>
+  <div class="controls">
+    <button class="btn" id="run">Simulate 20,000 rounds</button>
+    <span class="rule" id="status" aria-live="polite"></span>
+  </div>
+  <div class="card">
+    <div class="plot" id="plot"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Strategy</th><th>Wins</th><th>Decisions</th><th>Simulated</th><th>Exact</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table></div>
+  </div>
+</main>
+
+<script>
+const rand = n => Math.floor(Math.random() * n);
+const goats = (car, pick) => [0, 1, 2].filter(d => d !== car && d !== pick);
+const anyOf = list => list[rand(list.length)];
+
+// act() returns the door the host opens, or null when no switch is offered.
+const HOSTS = {
+  classic: { label: "Classic", stay: "1/3", swap: "2/3",
+    rule: "Knows where the car is. Always shows a goat and always offers a switch.",
+    why: "Your first pick is right 1 time in 3, and the host's goat tells you nothing new about it. The other 2/3 all sits behind the one door left.",
+    act: (car, pick) => anyOf(goats(car, pick)) },
+  biased: { label: "Biased", stay: "1/3", swap: "2/3",
+    rule: "Like the classic host, but opens the higher-numbered door whenever possible.",
+    why: "Switching still wins 2/3 overall, but which door opens is now a clue. If you picked door 1 and door 2 opens, the car is certainly behind door 3.",
+    act: (car, pick) => Math.max(...goats(car, pick)) },
+  forgetful: { label: "Forgetful", stay: "1/2", swap: "1/2",
+    rule: "Doesn't know where the car is and opens a door at random.",
+    why: "Rounds that expose the car are void, and those are all rounds where switching would have won. What survives is an even split.",
+    act: (car, pick) => anyOf([0, 1, 2].filter(d => d !== pick)) },
+  devious: { label: "Devious", stay: "1", swap: "0",
+    rule: "Offers a switch only when your first pick is right.",
+    why: "With this host the offer itself is the clue. If you are asked to switch, you already have the car.",
+    act: (car, pick) => pick === car ? anyOf(goats(car, pick)) : null },
+  generous: { label: "Generous", stay: "0", swap: "1",
+    rule: "Offers a switch only when your first pick is wrong.",
+    why: "The mirror image of the devious host. An offer means you are on a goat, so always take it.",
+    act: (car, pick) => pick !== car ? anyOf(goats(car, pick)) : null },
+};
+const value = f => { const [a, b = 1] = f.split("/").map(Number); return a / b; };
+const pct = x => (100 * x).toFixed(1) + "%";
+const $ = id => document.getElementById(id);
+
+let host, game, record;
+
+/* ---------- the playable game ---------- */
+function newRound() {
+  game = { car: rand(3), pick: null, opened: null };
+  $("doors").innerHTML = "";
+  for (let d = 0; d < 3; d++) {
+    const b = document.createElement("button");
+    b.className = "door";
+    b.setAttribute("aria-label", `Door ${d + 1}`);
+    b.innerHTML = `<span class="prize" aria-hidden="true"></span><span class="panel" aria-hidden="true">${d + 1}</span>`;
+    b.onclick = () => choose(d);
+    $("doors").append(b);
+  }
+  say("Pick a door.");
+  actions();
+  showRecord();
+}
+const doorEls = () => [...$("doors").children];
+const say = text => { $("say").textContent = text; };
+function actions(...items) {
+  $("actions").replaceChildren(...items.map(([label, fn, quiet]) => {
+    const b = document.createElement("button");
+    b.className = "btn" + (quiet ? " quiet" : "");
+    b.textContent = label;
+    b.onclick = fn;
+    return b;
+  }));
+  if (items.length) $("actions").firstChild.focus({ preventScroll: true });
+}
+function open(d) {
+  const el = doorEls()[d], car = d === game.car;
+  el.querySelector(".prize").textContent = car ? "🚗" : "🐐";
+  el.setAttribute("aria-label", `Door ${d + 1}, open: ${car ? "car" : "goat"}`);
+  el.classList.add("open");
+}
+function choose(d) {
+  game.pick = d;
+  doorEls().forEach((el, i) => { el.disabled = true; el.classList.toggle("picked", i === d); });
+  const opened = host.act(game.car, d);
+  if (opened === null) {
+    [0, 1, 2].forEach(open);
+    say(`No offer this time. The host just opens your door: ${d === game.car ? "it's the car" : "it's a goat"}.`);
+    return actions(["Play again", newRound]);
+  }
+  game.opened = opened;
+  open(opened);
+  if (opened === game.car) {
+    say("The host stumbled onto the car. This round is void.");
+    return actions(["Play again", newRound]);
+  }
+  const other = 3 - d - opened;
+  say(`Door ${opened + 1} hides a goat. Keep door ${d + 1}, or switch to door ${other + 1}?`);
+  actions([`Switch to door ${other + 1}`, () => finish("swap", other)], [`Keep door ${d + 1}`, () => finish("stay", d), true]);
+}
+function finish(move, final) {
+  doorEls().forEach((el, i) => el.classList.toggle("picked", i === final));
+  [0, 1, 2].forEach(open);
+  const won = final === game.car;
+  record[move].n++;
+  record[move].w += won;
+  say(won ? "You won the car!" : `A goat. The car was behind door ${game.car + 1}.`);
+  actions(["Play again", newRound]);
+  showRecord();
+}
+function showRecord() {
+  const line = r => `${r.w} of ${r.n}`;
+  $("record").textContent = `Your record with this host: switching won ${line(record.swap)}, staying won ${line(record.stay)}`;
+}
+
+/* ---------- the simulator ---------- */
+const TOTAL = 20000, W = 900, H = 330, L = 50, R = 780, T = 16, B = 280;
+const SERIES = [["swap", "Switch", "--switch"], ["stay", "Stay", "--stay"]];
+const X = n => L + (R - L) * Math.log10(n / 10) / Math.log10(TOTAL / 10);
+const Y = p => B - (B - T) * p;
+let history = [], runId = 0;
+
+function draw() {
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Running win rate of switching and staying">`;
+  for (const t of [0, .25, .5, .75, 1])
+    s += `<line x1="${L}" x2="${R}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t ? "#e7e7e7" : "#c2c2c2"}"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end">${t * 100}%</text>`;
+  for (const n of [10, 100, 1000, 10000])
+    s += `<text x="${X(n)}" y="${B + 20}" text-anchor="middle">${n.toLocaleString("en")}</text>`;
+  s += `<text x="${(L + R) / 2}" y="${B + 42}" text-anchor="middle">Rounds played (log scale)</text>`;
+  const tied = host.stay === host.swap;
+  for (const [key, name, colour] of SERIES) {
+    const exact = value(host[key]);
+    s += `<line x1="${L}" x2="${R}" y1="${Y(exact)}" y2="${Y(exact)}" stroke="#666" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    const points = history.filter(h => h.n >= 10 && h.d);
+    if (points.length) {
+      const last = points[points.length - 1];
+      s += `<polyline fill="none" stroke="var(${colour})" stroke-width="2" stroke-linejoin="round" points="${points.map(h => `${X(h.n).toFixed(1)},${Y(h[key] / h.d).toFixed(1)}`).join(" ")}"/>`;
+      s += `<circle cx="${X(last.n)}" cy="${Y(last[key] / last.d)}" r="5" fill="var(${colour})" stroke="#fff" stroke-width="2"/>`;
+    }
+    const dy = tied ? (key === "swap" ? -10 : 16) : 5;
+    s += `<rect x="${R + 14}" y="${Y(exact) + dy - 6}" width="12" height="3" rx="1.5" fill="var(${colour})"/><text x="${R + 32}" y="${Y(exact) + dy}" style="font-size:14px;font-weight:600;fill:var(--ink)">${name} ${host[key]}</text>`;
+  }
+  $("plot").innerHTML = s + `<line id="hair" y1="${T}" y2="${B}" stroke="#666" visibility="hidden"/></svg><div class="tip" id="tip" hidden></div>`;
+
+  const last = history[history.length - 1];
+  $("results").innerHTML = SERIES.map(([key, name, colour]) =>
+    `<tr><td><span class="key" style="background:var(${colour})"></span>${name}</td>` +
+    `<td>${last ? last[key].toLocaleString("en") : "–"}</td><td>${last ? last.d.toLocaleString("en") : "–"}</td>` +
+    `<td>${last && last.d ? pct(last[key] / last.d) : "–"}</td><td>${pct(value(host[key]))}</td></tr>`).join("");
+}
+
+$("plot").addEventListener("pointermove", e => {
+  const points = history.filter(h => h.n >= 10 && h.d), box = $("plot").getBoundingClientRect();
+  if (!points.length) return;
+  const x = (e.clientX - box.left) * W / box.width;
+  const near = points.reduce((a, b) => Math.abs(X(b.n) - x) < Math.abs(X(a.n) - x) ? b : a);
+  const hair = $("hair"), tip = $("tip"), at = X(near.n);
+  hair.setAttribute("x1", at); hair.setAttribute("x2", at); hair.setAttribute("visibility", "visible");
+  tip.hidden = false;
+  tip.innerHTML = `After ${near.n.toLocaleString("en")} rounds<br>Switch ${pct(near.swap / near.d)}<br>Stay ${pct(near.stay / near.d)}`;
+  const px = at * box.width / W;
+  tip.style.left = (px + tip.offsetWidth + 14 > box.width ? px - tip.offsetWidth - 12 : px + 12) + "px";
+});
+$("plot").addEventListener("pointerleave", () => {
+  $("hair").setAttribute("visibility", "hidden");
+  $("tip").hidden = true;
+});
+
+function simulate() {
+  const id = ++runId, tally = { n: 0, d: 0, swap: 0, stay: 0 };
+  history = [];
+  $("run").disabled = true;
+  $("status").textContent = "Running…";
+  const instant = matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden;
+  const started = performance.now();
+  (function frame() {
+    if (id !== runId) return;
+    // Paced by the clock, not the frame rate: 2.5 seconds on any display.
+    const elapsed = instant ? 1 : Math.min(1, (performance.now() - started) / 2500);
+    const due = Math.max(1, TOTAL ** elapsed);
+    do {
+      const target = Math.min(TOTAL, Math.max(tally.n + 1, Math.ceil(tally.n * 1.06)));
+      while (tally.n < target) {
+        const car = rand(3), pick = rand(3), opened = host.act(car, pick);
+        tally.n++;
+        if (opened === null || opened === car) continue;
+        tally.d++;
+        pick === car ? tally.stay++ : tally.swap++;
+      }
+      history.push({ ...tally });
+    } while (tally.n < Math.floor(due));
+    draw();
+    if (tally.n < TOTAL) return requestAnimationFrame(frame);
+    $("run").disabled = false;
+    $("status").textContent = `${tally.d.toLocaleString("en")} of ${TOTAL.toLocaleString("en")} rounds reached a decision.`;
+  })();
+}
+
+function setHost(key) {
+  host = HOSTS[key];
+  record = { swap: { w: 0, n: 0 }, stay: { w: 0, n: 0 } };
+  runId++;
+  history = [];
+  $("rule").textContent = host.rule;
+  $("why").textContent = host.why;
+  $("status").textContent = "";
+  $("run").disabled = false;
+  newRound();
+  draw();
+}
+$("host").innerHTML = Object.entries(HOSTS).map(([k, h]) => `<option value="${k}">${h.label}</option>`).join("");
+$("host").onchange = e => setHost(e.target.value);
+$("run").onclick = simulate;
+setHost("classic");
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" role="img" aria-label="The right answer depends on the host" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <rect width="860" height="400" fill="#ffffff"/>
+  <text x="32.0" y="40.0" font-size="19" fill="#191919" text-anchor="start" font-weight="600">The right answer depends on the host</text>
+  <text x="32.0" y="63.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">How often switching wins once it is offered. 200,000 simulated rounds per host.</text>
+  <line x1="420.0" y1="92.0" x2="420.0" y2="350.0" stroke="#c2c2c2" stroke-width="1"/>
+  <text x="420.0" y="370.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0%</text>
+  <line x1="510.0" y1="92.0" x2="510.0" y2="350.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="510.0" y="370.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">25%</text>
+  <line x1="600.0" y1="92.0" x2="600.0" y2="350.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="600.0" y="370.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">50%</text>
+  <line x1="690.0" y1="92.0" x2="690.0" y2="350.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="690.0" y="370.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">75%</text>
+  <line x1="780.0" y1="92.0" x2="780.0" y2="350.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="780.0" y="370.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">100%</text>
+  <text x="32.0" y="119.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Classic (exact: 2/3)</text>
+  <text x="32.0" y="136.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">knows the car, always reveals a goat, always offers a switch</text>
+  <path d="M420.0,111.0 h235.8 q4.0,0 4.0,4.0 v12.0 q0,4.0 -4.0,4.0 h-235.8 z" fill="#257de0"/>
+  <text x="667.8" y="126.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">66.6%</text>
+  <text x="32.0" y="169.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Biased (exact: 2/3)</text>
+  <text x="32.0" y="186.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">classic, but opens the higher-numbered door whenever it can</text>
+  <path d="M420.0,161.0 h235.6 q4.0,0 4.0,4.0 v12.0 q0,4.0 -4.0,4.0 h-235.6 z" fill="#257de0"/>
+  <text x="667.6" y="176.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">66.6%</text>
+  <text x="32.0" y="219.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Forgetful (exact: 1/2)</text>
+  <text x="32.0" y="236.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">opens doors blindly; rounds that expose the car are void</text>
+  <path d="M420.0,211.0 h175.6 q4.0,0 4.0,4.0 v12.0 q0,4.0 -4.0,4.0 h-175.6 z" fill="#257de0"/>
+  <text x="607.6" y="226.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">49.9%</text>
+  <text x="32.0" y="269.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Devious (exact: 0)</text>
+  <text x="32.0" y="286.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">offers a switch only if your first pick is right</text>
+  <text x="428.0" y="276.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">0.0%</text>
+  <text x="32.0" y="319.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Generous (exact: 1)</text>
+  <text x="32.0" y="336.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">offers a switch only if your first pick is wrong</text>
+  <path d="M420.0,311.0 h356.0 q4.0,0 4.0,4.0 v12.0 q0,4.0 -4.0,4.0 h-356.0 z" fill="#257de0"/>
+  <text x="788.0" y="326.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">100.0%</text>
+  <line x1="600.0" y1="92.0" x2="600.0" y2="350.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="600.0" y="86.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">Coin flip 50%</text>
+</svg>

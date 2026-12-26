@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "options": { "env": { "PYTHONPATH": "src" } },
+  "tasks": [
+    { "label": "Report: theory vs simulation", "type": "shell", "command": "python3 -m montyhall report",
+      "group": { "kind": "build", "isDefault": true }, "problemMatcher": [] },
+    { "label": "Run tests", "type": "shell", "command": "python3 -m unittest discover -s tests -v",
+      "group": { "kind": "test", "isDefault": true }, "problemMatcher": [] },
+    { "label": "Play in the terminal", "type": "shell", "command": "python3 -m montyhall play", "problemMatcher": [] },
+    { "label": "Regenerate figures", "type": "shell", "command": "python3 -m montyhall figures", "problemMatcher": [] }
+  ]
+}
